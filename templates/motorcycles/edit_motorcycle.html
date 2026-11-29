@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+
+        <h1 class="title">Editar motocicleta</h1>
+        <p class="subtitle">Modifica los datos de la motocicleta registrada.</p>
+
+        <form action="/motorcycles/{{ motorcycle.id }}/edit" method="POST">
+
+            <div class="field">
+                <label class="label">Placa</label>
+                <div class="control">
+                    <input class="input" type="text" name="plate"
+                           value="{{ motorcycle.plate }}" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label">Marca</label>
+                <div class="control">
+                    <input class="input" type="text" name="brand"
+                           value="{{ motorcycle.brand }}" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label">Modelo</label>
+                <div class="control">
+                    <input class="input" type="text" name="model"
+                           value="{{ motorcycle.model }}" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label">Cilindraje (cc)</label>
+                <div class="control">
+                    <input class="input" type="number" name="engine_displacement"
+                           value="{{ motorcycle.engine_displacement }}" min="1" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label">Año</label>
+                <div class="control">
+                    <input class="input" type="number" name="year"
+                           value="{{ motorcycle.year }}" min="1" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label">Kilometraje</label>
+                <div class="control">
+                    <input class="input" type="number" name="mileage"
+                           value="{{ motorcycle.mileage }}" min="0" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label">Propietario</label>
+                <div class="control">
+                    <div class="select is-fullwidth">
+                        <select name="user_id" required>
+
+                            {% for user in users %}
+                            <option value="{{ user.id }}"
+                                {% if user.id == motorcycle.user_id %}selected{% endif %}>
+                                {{ user.first_name }} {{ user.last_name }} - {{ user.document }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="buttons mt-5">
+                <button class="button is-primary" type="submit">
+                    <span class="icon">
+                        <i class="fas fa-save"></i>
+                    </span>
+                    <span>Guardar cambios</span>
+                </button>
+
+                <a class="button is-light" href="/motorcycles/page">
+                    Cancelar
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}

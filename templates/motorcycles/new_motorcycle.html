@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+
+        <div class="mb-5">
+            <h1 class="title is-3">Registrar motocicleta</h1>
+            <p class="subtitle is-6">
+                Registra una motocicleta y asígnala a su propietario.
+            </p>
+        </div>
+
+        <div class="box">
+
+            <form action="/motorcycles/new" method="POST">
+
+                <div class="columns is-multiline">
+
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label">Placa</label>
+                            <div class="control">
+                                <input
+                                    class="input"
+                                    type="text"
+                                    name="plate"
+                                    placeholder="Ej. ABC123"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label">Marca</label>
+                            <div class="control">
+                                <input
+                                    class="input"
+                                    type="text"
+                                    name="brand"
+                                    placeholder="Ej. Yamaha"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label">Modelo</label>
+                            <div class="control">
+                                <input
+                                    class="input"
+                                    type="text"
+                                    name="model"
+                                    placeholder="Ej. FZ 2.0"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label">Cilindraje (cc)</label>
+                            <div class="control">
+                                <input
+                                    class="input"
+                                    type="number"
+                                    name="engine_displacement"
+                                    min="1"
+                                    placeholder="Ej. 150"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label">Año</label>
+                            <div class="control">
+                                <input
+                                    class="input"
+                                    type="number"
+                                    name="year"
+                                    min="1"
+                                    placeholder="Ej. 2024"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label">Kilometraje</label>
+                            <div class="control">
+                                <input
+                                    class="input"
+                                    type="number"
+                                    name="mileage"
+                                    min="0"
+                                    placeholder="Ej. 12500"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-12">
+                        <div class="field">
+                            <label class="label">Propietario</label>
+                            <div class="control">
+                                <div class="select is-fullwidth">
+                                    <select name="user_id" required>
+
+                                        <option value="" disabled selected>
+                                            Selecciona un propietario
+                                        </option>
+
+                                        {% for user in users %}
+                                        <option value="{{ user.id }}">
+                                            {{ user.first_name }}
+                                            {{ user.last_name }}
+                                            - {{ user.document }}
+                                        </option>
+                                        {% endfor %}
+
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="buttons is-right">
+
+                    <a href="/motorcycles/page" class="button is-light">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="button is-primary">
+                        <span class="icon">
+                            <i class="fas fa-motorcycle"></i>
+                        </span>
+                        <span>Registrar motocicleta</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

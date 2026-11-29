@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+        {% if request.query_params.get("error") == "maintenance" %}
+        <div class="notification is-warning is-light">
+            <button class="delete" onclick="this.parentElement.remove()"></button>
+            No se puede eliminar esta motocicleta porque tiene mantenimientos asociados.
+        </div>
+        {% endif %}
+
+        <div class="level">
+            <div class="level-left">
+                <div>
+                    <h1 class="title is-3">Motocicletas registradas</h1>
+                    <p class="subtitle is-6">
+                        Gestiona las motocicletas de los propietarios de MotoSystem.
+                    </p>
+                </div>
+            </div>
+
+            <div class="level-right">
+                <span class="tag is-info is-medium">
+                    {{ motorcycles|length }} motocicletas
+                </span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <a href="/motorcycles/new" class="button is-primary">
+                <span class="icon">
+                    <i class="fas fa-motorcycle"></i>
+                </span>
+                <span>Registrar motocicleta</span>
+            </a>
+        </div>
+
+        <hr>
+
+        {% if motorcycles %}
+
+        <div class="columns is-multiline">
+
+            {% for motorcycle in motorcycles %}
+
+            <div class="column is-4">
+                <div class="card">
+
+                    <div class="card-content">
+
+                        <h2 class="title is-5">
+                            {{ motorcycle.brand }} {{ motorcycle.model }}
+                        </h2>
+
+                        <div class="content">
+
+                            <p>
+                                <strong>Placa:</strong>
+                                {{ motorcycle.plate }}
+                            </p>
+
+                            <p>
+                                <strong>Cilindraje:</strong>
+                                {{ motorcycle.engine_displacement }} cc
+                            </p>
+
+                            <p>
+                                <strong>Año:</strong>
+                                {{ motorcycle.year }}
+                            </p>
+
+                            <p>
+                                <strong>Kilometraje:</strong>
+                                {{ motorcycle.mileage }} km
+                            </p>
+
+                            <p>
+                                <strong>Propietario:</strong>
+
+                                {% if users.get(motorcycle.user_id) %}
+                                    {{ users[motorcycle.user_id].first_name }}
+                                    {{ users[motorcycle.user_id].last_name }}
+                                {% else %}
+                                    Propietario no encontrado
+                                {% endif %}
+
+                            </p>
+
+                        </div>
+
+                        <div class="is-flex is-justify-content-space-between is-align-items-center">
+
+                            <span class="tag is-dark">
+                                ID: {{ motorcycle.id }}
+                            </span>
+
+                            <div class="buttons are-small">
+
+                                <a href="/motorcycles/{{ motorcycle.id }}/edit"
+                                   class="button is-warning">
+                                    <span class="icon">
+                                        <i class="fas fa-edit"></i>
+                                    </span>
+                                    <span>Editar</span>
+                                </a>
+
+                                <form
+                                    action="/motorcycles/{{ motorcycle.id }}/delete"
+                                    method="POST"
+                                    onsubmit="return confirm('¿Estás seguro de eliminar esta motocicleta?');"
+                                >
+                                    <button type="submit" class="button is-danger">
+                                        <span class="icon">
+                                            <i class="fas fa-trash"></i>
+                                        </span>
+                                        <span>Eliminar</span>
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="notification is-warning is-light has-text-centered">
+            <i class="fas fa-info-circle"></i>
+            Todavía no hay motocicletas registradas en MotoSystem.
+        </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}
