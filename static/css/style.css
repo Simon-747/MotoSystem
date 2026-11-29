@@ -1,0 +1,45 @@
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f5f7fa;
+}
+
+main {
+    flex: 1;
+}
+
+.navbar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-brand strong {
+    letter-spacing: 0.5px;
+}
+
+.footer {
+    padding: 2rem 1.5rem;
+}
+
+.page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+.section-title {
+    margin-bottom: 1.5rem;
+}
+
+.card {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.button {
+    border-radius: 6px;
+}
