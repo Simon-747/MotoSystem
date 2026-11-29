@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+
+        <div class="level">
+            <div class="level-left">
+                <div>
+                    <h1 class="title">Facturas</h1>
+                    <p class="subtitle">Gestión de facturas de MotoSystem</p>
+                </div>
+            </div>
+
+            <div class="level-right">
+                <a href="/bills/new" class="button is-primary">
+                    <i class="fas fa-plus mr-2"></i>
+                    Nueva factura
+                </a>
+            </div>
+        </div>
+
+        {% if bills %}
+
+        <div class="columns is-multiline">
+
+            {% for bill in bills %}
+
+            <div class="column is-6">
+                <div class="card">
+                    <div class="card-content">
+
+                        <p class="title is-5">
+                            Factura #{{ bill.id }}
+                        </p>
+
+                        <p><strong>Usuario:</strong> {{ bill.user_id }}</p>
+                        <p><strong>Mantenimiento:</strong> {{ bill.maintenance_id }}</p>
+                        <p><strong>Fecha:</strong> {{ bill.date }}</p>
+                        <p><strong>Descripción:</strong> {{ bill.description }}</p>
+
+                        <hr>
+
+                        <p class="title is-6">Detalle de repuestos</p>
+
+                        <div class="table-container">
+                            <table class="table is-fullwidth is-striped is-hoverable">
+                                <thead>
+                                    <tr>
+                                        <th>Repuesto</th>
+                                        <th>Cantidad</th>
+                                        <th>Precio unitario</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for bill_part in bill.parts %}
+                                    {% set part = parts.get(bill_part.part_id) %}
+
+                                    <tr>
+                                        <td>
+                                            {{ part.name if part else "Repuesto no disponible" }}
+                                        </td>
+
+                                        <td>{{ bill_part.quantity }}</td>
+
+                                        <td>
+                                            ${{ "{:,.0f}".format(bill_part.unit_price) }}
+                                        </td>
+
+                                        <td>
+                                            ${{ "{:,.0f}".format(bill_part.quantity * bill_part.unit_price) }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p><strong>Mano de obra:</strong> ${{ "{:,.0f}".format(bill.labor_cost) }}</p>
+                        <p><strong>Total repuestos:</strong> ${{ "{:,.0f}".format(bill.parts_total) }}</p>
+
+
+                        <hr>
+
+                        <p class="title is-4 has-text-primary">
+                            Total: ${{ "{:,.0f}".format(bill.total) }}
+                        </p>
+
+                        <div class="buttons mt-4">
+                            <a href="/bills/{{ bill.id }}/edit"
+                               class="button is-info is-light">
+                                <i class="fas fa-edit mr-2"></i>
+                                Editar
+                            </a>
+
+                            <form action="/bills/{{ bill.id }}/delete"
+                                  method="post"
+                                  onsubmit="return confirm('¿Estás seguro de eliminar esta factura?');">
+
+                                <button type="submit" class="button is-danger is-light">
+                                    <i class="fas fa-trash mr-2"></i>
+                                    Eliminar
+                                </button>
+
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="notification is-info is-light">
+            <i class="fas fa-info-circle mr-2"></i>
+            Todavía no hay facturas registradas.
+        </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

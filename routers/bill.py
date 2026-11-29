@@ -1,5 +1,16 @@
-from fastapi import APIRouter, HTTPException, Response, status, Depends
-from sqlmodel import Session
+from fastapi import (
+    APIRouter,
+    HTTPException,
+    Response,
+    status,
+    Depends,
+    Request,
+    Form
+)
+from fastapi.responses import RedirectResponse
+from sqlmodel import Session, select
+
+from templating import templates
 
 from models.bill import (
     BillCreate,
@@ -49,7 +60,291 @@ def validate_bill_relations(
         )
 
 
-@router.post("/", response_model=Bill, status_code=status.HTTP_201_CREATED)
+# =========================
+# RUTAS HTML
+# =========================
+
+
+@router.get("/page")
+def bills_page(
+    request: Request,
+    session: Session = Depends(get_session)
+):
+    bills_list = read_all_bills_db(session)
+
+    parts_list = session.exec(select(Parts)).all()
+
+    parts_dict = {
+        part.id: part
+        for part in parts_list
+    }
+
+    return templates.TemplateResponse(
+        request,
+        "bills/bills.html",
+        {
+            "title": "Facturas",
+            "bills": bills_list,
+            "parts": parts_dict
+        }
+    )
+
+@router.get("/new")
+def new_bill_page(
+    request: Request,
+    session: Session = Depends(get_session)
+):
+    users = session.exec(select(UserID)).all()
+    maintenances = session.exec(select(MaintenanceID)).all()
+
+    parts = session.exec(
+        select(Parts).where(Parts.is_active == True)
+    ).all()
+
+    return templates.TemplateResponse(
+        request,
+        "bills/new_bill.html",
+        {
+            "title": "Registrar factura",
+            "users": users,
+            "maintenances": maintenances,
+            "parts": parts
+        }
+    )
+
+
+@router.post("/new")
+async def create_bill_page(
+    request: Request,
+    user_id: int = Form(...),
+    maintenance_id: int = Form(...),
+    date: str = Form(...),
+    description: str = Form(...),
+    labor_cost: float = Form(...),
+    session: Session = Depends(get_session)
+):
+    form = await request.form()
+
+    user = session.get(UserID, user_id)
+    maintenance = session.get(MaintenanceID, maintenance_id)
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="El usuario seleccionado no existe."
+        )
+
+    if maintenance is None:
+        raise HTTPException(
+            status_code=404,
+            detail="El mantenimiento seleccionado no existe."
+        )
+
+    part_ids = form.getlist("part_ids")
+    bill_parts = []
+
+    if not part_ids:
+        raise HTTPException(
+            status_code=400,
+            detail="Debes seleccionar al menos un repuesto."
+        )
+
+    for part_id in part_ids:
+        part_id = int(part_id)
+        quantity = int(form.get(f"quantity_{part_id}", 1))
+
+        part = session.get(Parts, part_id)
+
+        if part is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"El repuesto con ID {part_id} no existe."
+            )
+
+        if not part.is_active:
+            raise HTTPException(
+                status_code=409,
+                detail=f"El repuesto {part.name} está inactivo."
+            )
+
+        if quantity <= 0:
+            raise HTTPException(
+                status_code=400,
+                detail=f"La cantidad del repuesto {part.name} debe ser mayor que cero."
+            )
+
+        bill_parts.append(
+            BillPart(
+                part_id=part.id,
+                quantity=quantity,
+                unit_price=part.price
+            )
+        )
+
+    new_bill = BillBase(
+        user_id=user_id,
+        maintenance_id=maintenance_id,
+        date=date,
+        description=description,
+        parts=bill_parts,
+        labor_cost=labor_cost
+    )
+
+    create_bill_db(session, new_bill)
+
+    return RedirectResponse(
+        url="/bills/page",
+        status_code=303
+    )
+
+
+@router.get("/{bill_id}/edit")
+def edit_bill_page(
+    bill_id: int,
+    request: Request,
+    session: Session = Depends(get_session)
+):
+    bill = read_one_bill_db(session, bill_id)
+
+    if bill is None:
+        return RedirectResponse(
+            url="/bills/page",
+            status_code=303
+        )
+
+    users = session.exec(select(UserID)).all()
+    maintenances = session.exec(select(MaintenanceID)).all()
+
+    parts = session.exec(
+        select(Parts).where(Parts.is_active == True)
+    ).all()
+
+    return templates.TemplateResponse(
+        request,
+        "bills/edit_bill.html",
+        {
+            "title": "Editar factura",
+            "bill": bill,
+            "users": users,
+            "maintenances": maintenances,
+            "parts": parts
+        }
+    )
+
+
+@router.post("/{bill_id}/edit")
+async def update_bill_page(
+    bill_id: int,
+    request: Request,
+    user_id: int = Form(...),
+    maintenance_id: int = Form(...),
+    date: str = Form(...),
+    description: str = Form(...),
+    labor_cost: float = Form(...),
+    session: Session = Depends(get_session)
+):
+    bill = read_one_bill_db(session, bill_id)
+
+    if bill is None:
+        return RedirectResponse(
+            url="/bills/page",
+            status_code=303
+        )
+
+    form = await request.form()
+
+    user = session.get(UserID, user_id)
+    maintenance = session.get(MaintenanceID, maintenance_id)
+
+    if user is None or maintenance is None:
+        raise HTTPException(
+            status_code=404,
+            detail="El usuario o mantenimiento seleccionado no existe."
+        )
+
+    part_ids = form.getlist("part_ids")
+
+    if not part_ids:
+        raise HTTPException(
+            status_code=400,
+            detail="Debes seleccionar al menos un repuesto."
+        )
+
+    bill_parts = []
+
+    for part_id in part_ids:
+        part_id = int(part_id)
+        quantity = int(form.get(f"quantity_{part_id}", 1))
+
+        part = session.get(Parts, part_id)
+
+        if part is None or not part.is_active:
+            raise HTTPException(
+                status_code=409,
+                detail=f"El repuesto con ID {part_id} no existe o está inactivo."
+            )
+
+        if quantity <= 0:
+            raise HTTPException(
+                status_code=400,
+                detail=f"La cantidad del repuesto {part.name} debe ser mayor que cero."
+            )
+
+        bill_parts.append(
+            BillPart(
+                part_id=part.id,
+                quantity=quantity,
+                unit_price=part.price
+            )
+        )
+
+    updated_bill = BillUpdate(
+        user_id=user_id,
+        maintenance_id=maintenance_id,
+        date=date,
+        description=description,
+        parts=bill_parts,
+        labor_cost=labor_cost
+    )
+
+    update_bill_db(session, bill_id, updated_bill)
+
+    return RedirectResponse(
+        url="/bills/page",
+        status_code=303
+    )
+
+
+@router.post("/{bill_id}/delete")
+def delete_bill_page(
+    bill_id: int,
+    session: Session = Depends(get_session)
+):
+    bill = read_one_bill_db(session, bill_id)
+
+    if bill is None:
+        return RedirectResponse(
+            url="/bills/page",
+            status_code=303
+        )
+
+    delete_bill_db(session, bill_id)
+
+    return RedirectResponse(
+        url="/bills/page",
+        status_code=303
+    )
+
+
+# =========================
+# RUTAS API
+# =========================
+
+@router.post(
+    "/",
+    response_model=Bill,
+    status_code=status.HTTP_201_CREATED
+)
 def create_bill(
     new_bill: BillCreate,
     session: Session = Depends(get_session)
@@ -181,7 +476,10 @@ def update_bill(
     return update_bill_db(session, bill_id, bill_update)
 
 
-@router.delete("/{bill_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{bill_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
 def delete_bill(
     bill_id: int,
     session: Session = Depends(get_session)

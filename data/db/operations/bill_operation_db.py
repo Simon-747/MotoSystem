@@ -137,6 +137,8 @@ def delete_bill_db(session: Session, bill_id: int):
     for part in existing_parts:
         session.delete(part)
 
+    session.flush()
+
     session.delete(bill)
     session.commit()
 
