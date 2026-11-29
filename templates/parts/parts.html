@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+
+        <div class="level">
+            <div class="level-left">
+                <div>
+                    <h1 class="title">Repuestos</h1>
+                    <p class="subtitle">Catálogo de repuestos para motocicletas</p>
+                </div>
+            </div>
+
+            <div class="level-right">
+                <a href="/parts/new" class="button is-primary">
+                    <span class="icon">
+                        <i class="fas fa-plus"></i>
+                    </span>
+                    <span>Registrar repuesto</span>
+                </a>
+            </div>
+        </div>
+
+        <hr>
+
+        {% if request.query_params.get('error') == 'used_in_bill' %}
+            <div class="notification is-warning is-light">
+                <button class="delete"></button>
+                Este repuesto no puede eliminarse definitivamente porque está asociado a una o varias facturas.
+            </div>
+        {% endif %}
+
+        <p class="mb-4">
+            Tenemos {{ parts|length }} repuestos registrados.
+        </p>
+
+        {% if parts %}
+            <div class="columns is-multiline">
+
+                {% for part in parts %}
+                    <div class="column is-6">
+                        <div class="card">
+                            <div class="card-content">
+
+                                <p class="title is-5">
+                                    {{ part.name }}
+                                </p>
+
+                                <p class="subtitle is-6">
+                                    {{ part.brand }} - {{ part.category }}
+                                </p>
+
+                                <div class="content">
+                                    <p>
+                                        <strong>Descripción:</strong>
+                                        {{ part.description }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Marcas compatibles:</strong>
+                                        {{ part.compatible_brands|join(", ") }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Precio:</strong>
+                                        ${{ "{:,.2f}".format(part.price) }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Stock:</strong>
+                                        {{ part.stock }} unidades
+                                    </p>
+
+                                    <p>
+                                        <strong>Estado:</strong>
+                                        {% if part.is_active %}
+                                            <span class="tag is-success">Activo</span>
+                                        {% else %}
+                                            <span class="tag is-danger">Inactivo</span>
+                                        {% endif %}
+                                    </p>
+
+                                    <p>
+                                        <strong>ID:</strong> {{ part.id }}
+                                    </p>
+                                </div>
+
+                                <div class="buttons">
+
+                                    {% if part.is_active %}
+                                        <a href="/parts/{{ part.id }}/edit" class="button is-warning">
+                                            <span class="icon">
+                                                <i class="fas fa-edit"></i>
+                                            </span>
+                                            <span>Editar</span>
+                                        </a>
+
+                                        <form
+                                            action="/parts/{{ part.id }}/delete"
+                                            method="POST"
+                                            onsubmit="return confirm('¿Estás seguro de desactivar este repuesto?');"
+                                        >
+                                            <button type="submit" class="button is-danger">
+                                                <span class="icon">
+                                                    <i class="fas fa-ban"></i>
+                                                </span>
+                                                <span>Desactivar</span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                    <form
+                                        action="/parts/{{ part.id }}/delete-permanently"
+                                        method="POST"
+                                        onsubmit="return confirm('¿Estás seguro de eliminar DEFINITIVAMENTE este repuesto? Esta acción no se puede deshacer.');"
+                                    >
+                                        <button type="submit" class="button is-dark">
+                                            <span class="icon">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </span>
+                                            <span>Eliminar definitivamente</span>
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+            <div class="notification is-info is-light">
+                Todavía no hay repuestos registrados.
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}
