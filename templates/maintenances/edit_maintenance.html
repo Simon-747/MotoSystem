@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+
+        <h1 class="title">Editar mantenimiento</h1>
+        <p class="subtitle">
+            Modifica los datos del mantenimiento registrado.
+        </p>
+
+        <div class="box">
+
+            <form action="/maintenances/{{ maintenance.id }}/edit" method="POST">
+
+                <div class="field">
+                    <label class="label">Motocicleta</label>
+                    <div class="control">
+                        <div class="select is-fullwidth">
+                            <select name="motorcycle_id" required>
+
+                                {% for motorcycle in motorcycles %}
+                                    <option
+                                        value="{{ motorcycle.id }}"
+                                        {% if motorcycle.id == maintenance.motorcycle_id %}selected{% endif %}
+                                    >
+                                        {{ motorcycle.plate }} -
+                                        {{ motorcycle.brand }}
+                                        {{ motorcycle.model }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Tipo de mantenimiento</label>
+                    <div class="control">
+                        <div class="select is-fullwidth">
+                            <select name="maintenance_type" required>
+
+                                {% for maintenance_type in MaintenanceType %}
+                                    <option
+                                        value="{{ maintenance_type.value }}"
+                                        {% if maintenance_type == maintenance.maintenance_type %}selected{% endif %}
+                                    >
+                                        {{ maintenance_type.value }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Fecha</label>
+                    <div class="control">
+                        <input
+                            class="input"
+                            type="date"
+                            name="date"
+                            value="{{ maintenance.date }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Kilometraje</label>
+                    <div class="control">
+                        <input
+                            class="input"
+                            type="number"
+                            name="mileage"
+                            min="0"
+                            value="{{ maintenance.mileage }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Descripción</label>
+                    <div class="control">
+                        <textarea
+                            class="textarea"
+                            name="description"
+                            required
+                        >{{ maintenance.description }}</textarea>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Costo</label>
+                    <div class="control">
+                        <input
+                            class="input"
+                            type="number"
+                            name="cost"
+                            min="0"
+                            step="0.01"
+                            value="{{ maintenance.cost }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="buttons mt-5">
+                    <button type="submit" class="button is-primary">
+                        <span class="icon">
+                            <i class="fas fa-save"></i>
+                        </span>
+                        <span>Guardar cambios</span>
+                    </button>
+
+                    <a href="/maintenances/page" class="button is-light">
+                        Cancelar
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+
+        <div class="level">
+            <div class="level-left">
+                <div>
+                    <h1 class="title">Mantenimientos</h1>
+                    <p class="subtitle">
+                        Historial de mantenimientos de las motocicletas
+                    </p>
+                </div>
+            </div>
+
+            <div class="level-right">
+                <a href="/maintenances/new" class="button is-primary">
+                    <span class="icon">
+                        <i class="fas fa-plus"></i>
+                    </span>
+                    <span>Registrar mantenimiento</span>
+                </a>
+            </div>
+        </div>
+
+        <hr>
+        {% if request.query_params.get("error") == "bill" %}
+        <div class="notification is-warning is-light">
+            <button class="delete" onclick="this.parentElement.remove()"></button>
+            No se puede eliminar este mantenimiento porque está asociado a una factura.
+        </div>
+        {% endif %}
+        <p class="mb-4">
+            Tenemos {{ maintenances|length }} mantenimientos registrados.
+        </p>
+
+        {% if maintenances %}
+
+            <div class="columns is-multiline">
+
+                {% for maintenance in maintenances %}
+
+                    {% set motorcycle = motorcycles.get(maintenance.motorcycle_id) %}
+
+                    <div class="column is-6">
+                        <div class="card">
+                            <div class="card-content">
+
+                                <p class="title is-5">
+                                    {{ maintenance.maintenance_type.value }}
+                                </p>
+
+                                <p class="subtitle is-6">
+                                    {% if motorcycle %}
+                                        {{ motorcycle.brand }} {{ motorcycle.model }}
+                                        ({{ motorcycle.plate }})
+                                    {% else %}
+                                        Motocicleta no disponible
+                                    {% endif %}
+                                </p>
+
+                                <div class="content">
+                                    <p>
+                                        <strong>Fecha:</strong>
+                                        {{ maintenance.date }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Kilometraje:</strong>
+                                        {{ maintenance.mileage }} km
+                                    </p>
+
+                                    <p>
+                                        <strong>Descripción:</strong>
+                                        {{ maintenance.description }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Costo:</strong>
+                                        ${{ "{:,.2f}".format(maintenance.cost) }}
+                                    </p>
+
+                                    <p>
+                                        <strong>ID:</strong>
+                                        {{ maintenance.id }}
+                                    </p>
+                                </div>
+
+                                <div class="buttons">
+
+                                    <a href="/maintenances/{{ maintenance.id }}/edit"
+                                       class="button is-warning">
+                                        <span class="icon">
+                                            <i class="fas fa-edit"></i>
+                                        </span>
+                                        <span>Editar</span>
+                                    </a>
+
+                                    <form
+                                        action="/maintenances/{{ maintenance.id }}/delete"
+                                        method="POST"
+                                        onsubmit="return confirm('¿Estás seguro de eliminar este mantenimiento?');"
+                                    >
+                                        <button type="submit" class="button is-danger">
+                                            <span class="icon">
+                                                <i class="fas fa-trash"></i>
+                                            </span>
+                                            <span>Eliminar</span>
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="notification is-info is-light">
+                Todavía no hay mantenimientos registrados.
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}
