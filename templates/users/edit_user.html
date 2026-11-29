@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+
+        <div class="mb-5">
+            <h1 class="title is-3">Editar usuario</h1>
+            <p class="subtitle is-6">
+                Modifica la información de {{ user.first_name }} {{ user.last_name }}.
+            </p>
+        </div>
+
+        <div class="columns is-centered">
+            <div class="column is-8">
+
+                <div class="card">
+                    <div class="card-content">
+
+                        <form action="/users/{{ user.id }}/edit"
+                              method="POST"
+                              enctype="multipart/form-data">
+
+                            <div class="columns">
+
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Nombre</label>
+                                        <div class="control">
+                                            <input class="input"
+                                                   type="text"
+                                                   name="first_name"
+                                                   value="{{ user.first_name }}"
+                                                   required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Apellido</label>
+                                        <div class="control">
+                                            <input class="input"
+                                                   type="text"
+                                                   name="last_name"
+                                                   value="{{ user.last_name }}"
+                                                   required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="columns">
+
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Tipo de documento</label>
+                                        <div class="control">
+                                            <div class="select is-fullwidth">
+                                                <select name="id_type" required>
+
+                                                    {% for id_type in IdType %}
+                                                    <option value="{{ id_type.value }}"
+                                                        {% if user.id_type == id_type %}selected{% endif %}>
+                                                        {{ id_type.value }}
+                                                    </option>
+                                                    {% endfor %}
+
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Número de documento</label>
+                                        <div class="control">
+                                            <input class="input"
+                                                   type="text"
+                                                   name="document"
+                                                   value="{{ user.document }}"
+                                                   required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="columns">
+
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Teléfono</label>
+                                        <div class="control">
+                                            <input class="input"
+                                                   type="tel"
+                                                   name="phone_number"
+                                                   value="{{ user.phone_number }}"
+                                                   required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Correo electrónico</label>
+                                        <div class="control">
+                                            <input class="input"
+                                                   type="email"
+                                                   name="email"
+                                                   value="{{ user.email }}"
+                                                   required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="field">
+                                <label class="label">Fotografía actual</label>
+
+                                <figure class="image is-128x128 mb-3">
+                                    <img src="{{ user.image }}"
+                                         alt="Fotografía actual"
+                                         style="object-fit: cover; border-radius: 8px;">
+                                </figure>
+
+                                <label class="label">Cambiar fotografía (opcional)</label>
+
+                                <div class="control">
+                                    <input class="input"
+                                           type="file"
+                                           name="image"
+                                           accept="image/*">
+                                </div>
+
+                                <p class="help">
+                                    Si no seleccionas otra imagen, se conservará la actual.
+                                </p>
+                            </div>
+
+                            <hr>
+
+                            <div class="field is-grouped is-grouped-right">
+
+                                <div class="control">
+                                    <a href="/users/page" class="button is-light">
+                                        Cancelar
+                                    </a>
+                                </div>
+
+                                <div class="control">
+                                    <button type="submit" class="button is-primary">
+                                        <span class="icon">
+                                            <i class="fas fa-save"></i>
+                                        </span>
+                                        <span>Guardar cambios</span>
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
