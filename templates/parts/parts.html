@@ -37,11 +37,34 @@
             Tenemos {{ parts|length }} repuestos registrados.
         </p>
 
+
+<div class="box mb-5">
+    <div class="field">
+        <label class="label" for="part-search">
+            Buscar repuesto por nombre
+        </label>
+
+        <div class="control has-icons-left">
+            <input
+                class="input"
+                type="text"
+                id="part-search"
+                placeholder="Ejemplo: Filtro de aceite"
+            >
+            <span class="icon is-left">
+                <i class="fas fa-search"></i>
+            </span>
+        </div>
+    </div>
+</div>
+
+
+
         {% if parts %}
             <div class="columns is-multiline">
 
                 {% for part in parts %}
-                    <div class="column is-6">
+                    <div class="column is-6 part-card">
                         <div class="card">
                             <div class="card-content">
 
@@ -142,5 +165,7 @@
 
     </div>
 </section>
+
+<script src="/static/js/parts_filters.js" defer></script>
 
 {% endblock %}
