@@ -1,3 +1,12 @@
+:root {
+    --moto-red: #D5001C;
+    --moto-black: #151515;
+    --moto-graphite: #292929;
+    --moto-gray: #85898D;
+    --moto-light-gray: #E5E5E5;
+    --moto-white: #F4F4F2;
+}
+
 html {
     min-height: 100%;
 }
@@ -6,7 +15,8 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background-color: #f5f7fa;
+    background-color: var(--moto-white);
+    color: var(--moto-black);
 }
 
 main {
@@ -14,7 +24,8 @@ main {
 }
 
 .navbar {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    background-color: var(--moto-black);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .navbar-brand strong {
@@ -23,6 +34,12 @@ main {
 
 .footer {
     padding: 2rem 1.5rem;
+    background-color: var(--moto-black);
+    color: var(--moto-white);
+}
+
+.footer strong {
+    color: var(--moto-white);
 }
 
 .page-container {
@@ -43,3 +60,20 @@ main {
 .button {
     border-radius: 6px;
 }
+
+.moto-icon {
+    color: var(--moto-red);
+}
+
+.button-moto {
+    background-color: var(--moto-red);
+    color: white;
+    border-color: var(--moto-red);
+}
+
+.button-moto:hover {
+    background-color: #A90017;
+    color: white;
+    border-color: #A90017;
+}
+
