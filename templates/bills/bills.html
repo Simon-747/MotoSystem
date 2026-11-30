@@ -14,7 +14,7 @@
             </div>
 
             <div class="level-right">
-                <a href="/bills/new" class="button is-primary">
+                <a href="/bills/new" class="button button-moto">
                     <i class="fas fa-plus mr-2"></i>
                     Nueva factura
                 </a>
@@ -85,13 +85,13 @@
 
                         <hr>
 
-                        <p class="title is-4 has-text-primary">
+                        <p class="title is-4 tag is-success">
                             Total: ${{ "{:,.0f}".format(bill.total) }}
                         </p>
 
                         <div class="buttons mt-4">
                             <a href="/bills/{{ bill.id }}/edit"
-                               class="button is-info is-light">
+                               class="button is-warning">
                                 <i class="fas fa-edit mr-2"></i>
                                 Editar
                             </a>
@@ -100,7 +100,7 @@
                                   method="post"
                                   onsubmit="return confirm('¿Estás seguro de eliminar esta factura?');">
 
-                                <button type="submit" class="button is-danger is-light">
+                                <button type="submit" class="button is-danger">
                                     <i class="fas fa-trash mr-2"></i>
                                     Eliminar
                                 </button>
