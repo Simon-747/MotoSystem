@@ -1,9 +1,18 @@
+import os
 import uuid
-from pathlib import Path
-from fastapi import UploadFile, HTTPException
+from urllib.parse import urlparse, unquote
 
-IMAGES_DIR = Path(__file__).resolve().parent.parent / "images"
-IMAGES_URL = "/images"
+from dotenv import load_dotenv
+from fastapi import UploadFile, HTTPException
+from supabase import create_client
+
+
+load_dotenv()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
+
+BUCKET_NAME = "users"
 
 ALLOWED_TYPES = {
     "image/jpeg": "jpeg",
@@ -14,11 +23,17 @@ ALLOWED_TYPES = {
     "image/heic": "heic",
 }
 
-ALLOWED_FOLDERS = {
-    "users"
-}
+ALLOWED_FOLDERS = {"users"}
 
-IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+
+def get_supabase_client():
+    if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
+        raise HTTPException(
+            status_code=500,
+            detail="Supabase configuration is missing"
+        )
+
+    return create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 
 
 def save_image(file: UploadFile, folder: str) -> str:
@@ -44,32 +59,68 @@ def save_image(file: UploadFile, folder: str) -> str:
             detail="The image file is empty"
         )
 
-    folder_path = IMAGES_DIR / folder
-    folder_path.mkdir(parents=True, exist_ok=True)
-
     file_name = f"{folder}_{uuid.uuid4().hex}.{extension}"
 
-    (folder_path / file_name).write_bytes(content)
+    try:
+        supabase = get_supabase_client()
 
-    return f"{IMAGES_URL}/{folder}/{file_name}"
+        supabase.storage.from_(BUCKET_NAME).upload(
+            path=file_name,
+            file=content,
+            file_options={
+                "content-type": file.content_type
+            }
+        )
+
+        return supabase.storage.from_(BUCKET_NAME).get_public_url(
+            file_name
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not upload image to Supabase"
+        )
 
 
 def delete_image(image_path: str | None) -> None:
     if not image_path:
         return
 
-    folder_path = (IMAGES_DIR / "users").resolve()
-    file_name = Path(image_path).name
+    try:
+        parsed_url = urlparse(image_path)
 
-    expected_path = f"{IMAGES_URL}/users/{file_name}"
+        expected_prefix = (
+            f"{urlparse(SUPABASE_URL).netloc}"
+            if SUPABASE_URL else None
+        )
 
-    if image_path != expected_path:
-        return
+        if not expected_prefix or parsed_url.netloc != expected_prefix:
+            return
 
-    image_file = (folder_path / file_name).resolve()
+        expected_path = f"/storage/v1/object/public/{BUCKET_NAME}/"
 
-    if image_file.parent != folder_path:
-        return
+        if not parsed_url.path.startswith(expected_path):
+            return
 
-    if image_file.is_file():
-        image_file.unlink()
+        file_name = unquote(
+            parsed_url.path[len(expected_path):]
+        )
+
+        if not file_name or "/" in file_name:
+            return
+
+        supabase = get_supabase_client()
+
+        supabase.storage.from_(BUCKET_NAME).remove(
+            [file_name]
+        )
+
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not delete image from Supabase"
+        )

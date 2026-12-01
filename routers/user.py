@@ -378,4 +378,7 @@ def delete_user(
             detail="Cannot delete user with registered bills"
         )
 
+    image_path = user.image
+
     delete_user_db(session, user_id)
+    delete_image(image_path)
