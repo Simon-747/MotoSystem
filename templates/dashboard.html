@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container page-container">
+
+        <div class="mb-5">
+            <h1 class="title" style="color: var(--moto-red);">Dashboard</h1>
+            <p class="subtitle">
+                Resumen general de MotoSystem
+            </p>
+        </div>
+
+        <div class="columns is-multiline">
+
+            <div class="column is-half-mobile is-one-fifth-desktop">
+                <div class="box has-text-centered">
+                    <span class="icon is-large has-text-info mb-3">
+                        <i class="fa-solid fa-users fa-2x"></i>
+                    </span>
+
+                    <p class="heading">Usuarios</p>
+                    <p class="title">{{ stats.users_count }}</p>
+                </div>
+            </div>
+
+            <div class="column is-half-mobile is-one-fifth-desktop">
+                <div class="box has-text-centered">
+                    <span class="icon is-large has-text-success mb-3">
+                        <i class="fa-solid fa-motorcycle fa-2x"></i>
+                    </span>
+
+                    <p class="heading">Motocicletas</p>
+                    <p class="title">{{ stats.motorcycles_count }}</p>
+                </div>
+            </div>
+
+            <div class="column is-half-mobile is-one-fifth-desktop">
+                <div class="box has-text-centered">
+                    <span class="icon is-large has-text-warning mb-3">
+                        <i class="fa-solid fa-wrench fa-2x"></i>
+                    </span>
+
+                    <p class="heading">Mantenimientos</p>
+                    <p class="title">{{ stats.maintenances_count }}</p>
+                </div>
+            </div>
+
+            <div class="column is-half-mobile is-one-fifth-desktop">
+                <div class="box has-text-centered">
+                    <span class="icon is-large has-text-link mb-3">
+                        <i class="fa-solid fa-gears fa-2x"></i>
+                    </span>
+
+                    <p class="heading">Repuestos</p>
+                    <p class="title">{{ stats.parts_count }}</p>
+                </div>
+            </div>
+
+            <div class="column is-half-mobile is-one-fifth-desktop">
+                <div class="box has-text-centered">
+                    <span class="icon is-large has-text-danger mb-3">
+                        <i class="fa-solid fa-file-invoice fa-2x"></i>
+                    </span>
+
+                    <p class="heading">Facturas</p>
+                    <p class="title">{{ stats.bills_count }}</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
