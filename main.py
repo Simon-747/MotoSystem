@@ -21,13 +21,13 @@ app = FastAPI(
 )
 
 IMAGES_DIR = Path(__file__).resolve().parent / "images"
-IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
-app.mount(
-    "/images",
-    StaticFiles(directory=IMAGES_DIR),
-    name="images"
-)
+if IMAGES_DIR.is_dir():
+    app.mount(
+        "/images",
+        StaticFiles(directory=IMAGES_DIR),
+        name="images"
+    )
 
 app.mount(
     "/static",
