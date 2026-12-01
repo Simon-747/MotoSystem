@@ -1,17 +1,21 @@
-# MotoSystem 🏍
+# MotoSystem
 
-MotoSystem is a motorcycle management and maintenance system developed with Python and FastAPI. It allows users to manage users, motorcycles, maintenance records, spare parts, and invoices through a REST API and a web interface.
+MotoSystem is a motorcycle management and maintenance system developed with **Python and FastAPI**. It allows users to manage users, motorcycles, maintenance records, spare parts, and invoices through a REST API and a web interface.
 
-The project uses SQLite for data persistence and Jinja2 and Bulma to provide a user-friendly web interface.
+The application includes a dashboard with general statistics, invoiced revenue, and monthly maintenance charts.
 
 ## Features
 
-- **User Management:** Register, consult, update, and delete users, including profile images.
-- **Motorcycle Management:** Manage motorcycles associated with users.
-- **Maintenance Management:** Record and manage maintenance history.
-- **Spare Parts Management:** Manage spare parts, stock, prices, and compatibility.
-- **Invoice Management:** Create and manage invoices, including automatic calculations.
-- **Data Validation:** Enforce validation rules and prevent invalid operations.
+- **User Management:** Register, consult, update, and delete users, including profile image uploads.
+- **Motorcycle Management:** Manage motorcycles associated with registered users.
+- **Maintenance Management:** Record and manage motorcycle maintenance history.
+- **Spare Parts Management:** Manage spare parts, categories, brands, prices, stock, and motorcycle compatibility.
+- **Invoice Management:** Create and manage invoices, including automatic calculations of labor and spare parts.
+- **Dashboard:** Display general statistics, total invoiced revenue, and monthly maintenance charts.
+- **Image Storage:** Upload and manage user profile images using Supabase Storage.
+- **Data Validation:** Apply frontend and backend validations and enforce business rules.
+- **Web Interface:** Manage records through HTML forms and a responsive interface.
+- **Search:** Search for records directly through the web interface.
 
 ## Technologies
 
@@ -19,11 +23,15 @@ The project uses SQLite for data persistence and Jinja2 and Bulma to provide a u
 - FastAPI
 - SQLModel
 - SQLAlchemy
-- SQLite
+- PostgreSQL (Neon)
+- SQLite (local development, if configured)
 - Pydantic
 - Jinja2
-- Bulma
 - HTML and CSS
+- Bulma
+- Chart.js
+- Supabase Storage
+- Vercel
 
 ## Installation
 
@@ -50,7 +58,17 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+### 4. Configure environment variables
+
+Configure the environment variables required by the application for database connectivity and Supabase Storage.
+
+For production, MotoSystem uses PostgreSQL hosted on Neon and Supabase Storage for user images.
+
+Do not upload credentials, secret keys, or your `.env` file to GitHub.
+
 ## Running the Application
+
+Start the development server with:
 
 ```bash
 fastapi dev main.py
@@ -60,6 +78,14 @@ Access the application and API documentation:
 
 - **Web Interface:** http://127.0.0.1:8000/
 - **Swagger UI:** http://127.0.0.1:8000/docs
+
+## Database
+
+MotoSystem uses **PostgreSQL hosted on Neon** for production data persistence.
+
+## Deployment
+
+The application is deployed on **Vercel**, with Neon providing the production database and Supabase Storage managing user profile images.
 
 ## Repository
 
