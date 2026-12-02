@@ -1,8 +1,14 @@
 # MotoSystem
 
-MotoSystem is a motorcycle management and maintenance system developed with **Python and FastAPI**. It allows users to manage users, motorcycles, maintenance records, spare parts, and invoices through a REST API and a web interface.
+MotoSystem is a web-based motorcycle workshop management system developed with **Python and FastAPI**. It provides an integrated platform to manage users, motorcycles, maintenance records, spare parts, and invoices through a REST API and a responsive web interface.
 
-The application includes a dashboard with general statistics, invoiced revenue, and monthly maintenance charts.
+The application also includes an interactive dashboard with general statistics, invoiced revenue, and monthly maintenance charts.
+
+## Live Application
+
+**Access MotoSystem here:**
+
+[https://moto-system-byj2grukb-micro297s-projects.vercel.app/](https://moto-system-byj2grukb-micro297s-projects.vercel.app/)
 
 ## Features
 
@@ -10,7 +16,7 @@ The application includes a dashboard with general statistics, invoiced revenue, 
 - **Motorcycle Management:** Manage motorcycles associated with registered users.
 - **Maintenance Management:** Record and manage motorcycle maintenance history.
 - **Spare Parts Management:** Manage spare parts, categories, brands, prices, stock, and motorcycle compatibility.
-- **Invoice Management:** Create and manage invoices, including automatic calculations of labor and spare parts.
+- **Invoice Management:** Create and manage invoices, including automatic calculations of labor costs and spare parts.
 - **Dashboard:** Display general statistics, total invoiced revenue, and monthly maintenance charts.
 - **Image Storage:** Upload and manage user profile images using Supabase Storage.
 - **Data Validation:** Apply frontend and backend validations and enforce business rules.
@@ -24,10 +30,10 @@ The application includes a dashboard with general statistics, invoiced revenue, 
 - SQLModel
 - SQLAlchemy
 - PostgreSQL (Neon)
-- SQLite (local development, if configured)
+- SQLite (local development)
 - Pydantic
 - Jinja2
-- HTML and CSS
+- HTML5 and CSS3
 - Bulma
 - Chart.js
 - Supabase Storage
@@ -62,7 +68,7 @@ pip install -r requirements.txt
 
 Configure the environment variables required by the application for database connectivity and Supabase Storage.
 
-For production, MotoSystem uses PostgreSQL hosted on Neon and Supabase Storage for user images.
+For production, MotoSystem uses PostgreSQL hosted on Neon and Supabase Storage for user profile images.
 
 Do not upload credentials, secret keys, or your `.env` file to GitHub.
 
@@ -74,7 +80,7 @@ Start the development server with:
 fastapi dev main.py
 ```
 
-Access the application and API documentation:
+Access the application and API documentation locally:
 
 - **Web Interface:** http://127.0.0.1:8000/
 - **Swagger UI:** http://127.0.0.1:8000/docs
@@ -83,9 +89,35 @@ Access the application and API documentation:
 
 MotoSystem uses **PostgreSQL hosted on Neon** for production data persistence.
 
+SQLite is also supported for local development, depending on the configured environment.
+
+The database manages the following main entities:
+
+- Users
+- Motorcycles
+- Maintenances
+- Spare Parts
+- Bills
+- Bill Parts
+
 ## Deployment
 
-The application is deployed on **Vercel**, with Neon providing the production database and Supabase Storage managing user profile images.
+The application is deployed on **Vercel**.
+
+The production infrastructure uses:
+
+- **Vercel:** Application deployment and hosting.
+- **Neon:** PostgreSQL database hosting.
+- **Supabase Storage:** User profile image storage.
+
+## Project Documentation
+
+The `docs/` directory contains the technical documentation and supporting materials for the project:
+
+- **Technical Report:** Detailed explanation of the system, its development, architecture, technologies, and functionality.
+- **Diagrams:** System activity, class, data model, deployment, and API endpoint diagrams.
+- **Evidence:** Screenshots documenting the application's functionality and public deployment.
+- **Presentation Form:** Project information submitted for academic evaluation.
 
 ## Repository
 
